@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AncientUFO – Ancient mysteries on YouTube and TikTok</title>
+<meta name="description" content="A journey through history… with a twist. Ancient civilizations, mysterious carvings and historical photographs on YouTube and TikTok.">
+<meta property="og:title" content="AncientUFO">
+<meta property="og:description" content="A journey through history… with a twist.">
+<meta property="og:image" content="poster.webp">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #060910;
+    --stone: #14181f;
+    --gold: #e6b04a;
+    --teal: #46e3d2;
+    --mist: #c9d1d9;
+    --text: #eef1f4;
+    --display: "Pirata One", "UnifrakturCook", Georgia, serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 18%, rgba(70, 227, 210, .12), transparent 70%),
+      radial-gradient(1.5px 1.5px at 12% 22%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 12%, #fff7 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 46%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 64%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 86%, #fff5 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 66% 78%, #fff6 50%, transparent 51%),
+      var(--night);
+  }
+  main {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+  }
+  .stage { position: relative; max-width: 60rem; margin: 0 auto; }
+  .stage video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+  @media (min-width: 700px) {
+    .stage video { aspect-ratio: 16 / 9; }
+    .stage::before, .stage::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 14%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .stage::before { left: 0; background: linear-gradient(to right, var(--night), transparent); }
+    .stage::after { right: 0; background: linear-gradient(to left, var(--night), transparent); }
+  }
+  h1 {
+    margin: 0 0 .5rem;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2rem, 7vw, 2.75rem);
+    line-height: 1.1;
+    color: var(--gold);
+  }
+  .intro {
+    margin: 0 auto 2rem;
+    max-width: 30rem;
+    color: var(--mist);
+  }
+  .links {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .links a {
+    display: block;
+    padding: .9rem 1.25rem;
+    border: 1.5px solid rgba(230, 176, 74, .55);
+    border-radius: 6px;
+    background: rgba(20, 24, 31, .7);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color .15s, background-color .15s, color .15s;
+  }
+  .links a:hover { border-color: var(--teal); color: var(--teal); }
+  .links a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .links a small {
+    display: block;
+    font-weight: 400;
+    font-size: .875rem;
+    color: var(--mist);
+  }
+  .links .primary a {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #1a1305;
+  }
+  .links .primary a small { color: #3b2c0b; }
+  .links .primary a:hover { background: #f1c26a; border-color: #f1c26a; color: #1a1305; }
+  .links a.has-icon { position: relative; padding-left: 4rem; padding-right: 4rem; }
+  .links a .icon {
+    position: absolute;
+    left: .85rem;
+    top: 50%;
+    width: 2.4rem;
+    height: 2.4rem;
+    transform: translateY(-50%);
+    border-radius: 50%;
+  }
+  #contact { margin: 3rem auto 0; max-width: 28rem; scroll-margin-top: 1.5rem; }
+  #contact h2 {
+    margin: 0 0 .25rem;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+  #contact p { margin: 0 0 1.25rem; color: var(--mist); }
+  form { display: grid; gap: .9rem; text-align: left; }
+  label { display: grid; gap: .3rem; font-weight: 600; font-size: .95rem; }
+  input, textarea {
+    width: 100%;
+    padding: .75rem .9rem;
+    border: 1.5px solid rgba(201, 209, 217, .35);
+    border-radius: 6px;
+    background: var(--stone);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+  }
+  textarea { min-height: 8rem; resize: vertical; }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-color: var(--teal); }
+  button {
+    padding: .9rem 1.25rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--gold);
+    color: #1a1305;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #f1c26a; }
+  button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .honey { position: absolute; left: -9999px; }
+  #status { min-height: 1.5rem; margin: 0; text-align: center; font-weight: 600; }
+  #status.ok { color: var(--teal); }
+  #status.err { color: #ff9b8a; }
+  .belief {
+    margin: 2.25rem auto 0;
+    max-width: 28rem;
+    font-style: italic;
+    color: var(--mist);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .links a { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <video id="hero-video" autoplay muted loop playsinline preload="auto" poster="poster.webp" aria-label="AncientUFO logo glowing above Stonehenge, a pyramid with a sphinx, and moai statues under a night sky">
+      <source src="hero.mp4" type="video/mp4">
+    </video>
+  </div>
+
+<main>
+
+  <h1>A journey through history… with a twist</h1>
+  <p class="intro">Ancient civilizations, mysterious carvings and historical photographs that make you question what you thought you knew.</p>
+
+  <ul class="links">
+    <li class="primary"><a class="has-icon" href="https://www.youtube.com/@AncientUFO51"><img class="icon" src="badge.png" width="96" height="96" alt="">Watch on YouTube<small>@AncientUFO51</small></a></li>
+    <li><a class="has-icon" href="https://www.tiktok.com/@ancientufo"><img class="icon" src="badge.png" width="96" height="96" alt="">Follow on TikTok<small>@ancientufo</small></a></li>
+    <li><a href="https://www.redbubble.com/people/AncientUFO">Shop merch<small>Redbubble</small></a></li>
+    <li><a href="https://buymeacoffee.com/ancientufo">Buy me a coffee<small>Support the channel</small></a></li>
+    <li><a href="#contact">Get in touch<small>Send me a message</small></a></li>
+  </ul>
+
+  <p class="belief">This isn’t about telling you what to believe. It’s about showing you what’s there and letting you decide.</p>
+
+  <section id="contact">
+    <h2>Get in touch</h2>
+    <p>Questions, ideas or something strange you’ve found? Send me a message.</p>
+    <form id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="84060f4f-6c75-4b7d-9301-7c31329a464b">
+      <input type="hidden" name="subject" value="New message from the AncientUFO page">
+      <input type="hidden" name="from_name" value="AncientUFO landing page">
+      <input type="checkbox" name="botcheck" class="honey" tabindex="-1" autocomplete="off">
+      <label>Your name <input type="text" name="name" required autocomplete="name"></label>
+      <label>Your email <input type="email" name="email" required autocomplete="email"></label>
+      <label>Message <textarea name="message" required></textarea></label>
+      <button type="submit">Send message</button>
+      <p id="status" role="status"></p>
+    </form>
+  </section>
+</main>
+<script>
+  const hero = document.getElementById("hero-video");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { hero.removeAttribute("autoplay"); hero.pause(); }
+  const form = document.getElementById("contact-form");
+  const status = document.getElementById("status");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    status.className = "";
+    status.textContent = "Sending…";
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      const data = await res.json();
+      if (data.success) {
+        form.reset();
+        status.className = "ok";
+        status.textContent = "Message sent. Thank you!";
+      } else {
+        throw new Error(data.message || "Failed");
+      }
+    } catch (err) {
+      status.className = "err";
+      status.textContent = "Your message didn’t send. Please try again in a moment.";
+    }
+    btn.disabled = false;
+  });
+</script>
+</body>
+</html>
