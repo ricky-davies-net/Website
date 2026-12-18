@@ -235,7 +235,66 @@
 </g>
 </svg>Get in touch<small>Send me a message</small></a></li>
   </ul>
+  <style>
+    .best-shorts { margin: 2.5rem auto 0; }
+    .best-shorts h2 {
+      margin: 0 0 .25rem;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 2rem;
+      color: var(--gold);
+    }
+    .best-shorts > p { margin: 0 0 1.25rem; color: var(--mist); }
+    .shorts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+    .short-card { color: var(--text); text-decoration: none; }
+    .short-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border: 1.5px solid rgba(230, 176, 74, .55);
+      border-radius: 6px;
+      transition: border-color .15s;
+    }
+    .short-card:hover img { border-color: var(--teal); }
+    .short-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .short-card span {
+      display: block;
+      margin-top: .5rem;
+      font-size: .85rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .short-card small {
+      display: block;
+      margin-top: .15rem;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+  </style>
 
+  <section class="best-shorts">
+    <h2>Start here</h2>
+    <p>The three most watched Shorts on the channel.</p>
+    <div class="shorts-grid">
+      <a class="short-card" href="https://www.youtube.com/shorts/049Sa7nU5Gc" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/049Sa7nU5Gc/oardefault.jpg" alt="Ancient Egyptian Drill Marks That Shouldn't Exist?" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/049Sa7nU5Gc/hqdefault.jpg'">
+        <span>Ancient Egyptian Drill Marks That Shouldn’t Exist? 👀</span>
+        <small>401k views</small>
+      </a>
+      <a class="short-card" href="https://www.youtube.com/shorts/GIPpHt45wzI" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/GIPpHt45wzI/oardefault.jpg" alt="Ancient Egyptian Saw Marks They Can't Explain?" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/GIPpHt45wzI/hqdefault.jpg'">
+        <span>Ancient Egyptian Saw Marks They Can't Explain? 👀</span>
+        <small>153k views</small>
+      </a>
+      <a class="short-card" href="https://www.youtube.com/shorts/deNSHJOOjJs" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/deNSHJOOjJs/oardefault.jpg" alt="What Was This Strange Channel at Giza For?" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/deNSHJOOjJs/hqdefault.jpg'">
+        <span>What Was This Strange Channel at Giza For?</span>
+        <small>91k views</small>
+      </a>
+    </div>
+  </section>
   <p class="belief">This isn’t about telling you what to believe. It’s about showing you what’s there and letting you decide.</p>
 
   <section id="contact">
