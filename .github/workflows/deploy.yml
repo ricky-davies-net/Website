@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Collect site files
-        run: mkdir out && cp index.html hero.mp4 poster.webp favicon.png badge.png out/
+        run: mkdir out && rsync -av --exclude='.git' --exclude='.github' --exclude='out' --exclude='README.md' --exclude='.gitignore' ./ out/
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
