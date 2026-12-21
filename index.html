@@ -430,10 +430,11 @@
     </form>
   </section>
   <section class="best-shorts">
-    <!-- ============ BLOCK 2: NASA IMAGE OF THE DAY (paste above Ancient news) ============ -->
+    <!-- ============ NASA IMAGE OF THE DAY ============ -->
 <section class="aufo-nasa">
   <h2>NASA image of the day</h2>
-  <a class="aufo-nasa-card" id="aufo-nasa-card" href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener">
+  <p class="aufo-nasa-intro">A new space picture every day, from NASA.</p>
+  <a class="aufo-nasa-card" id="aufo-nasa-card" href="https://science.nasa.gov/apod/" target="_blank" rel="noopener">
     <div class="aufo-nasa-thumb">
       <img id="aufo-nasa-img" alt="NASA Astronomy Picture of the Day">
     </div>
@@ -447,67 +448,141 @@
 </section>
 
 <style>
-.aufo-nasa{max-width:760px;margin:32px auto;padding:0 16px;font-family:inherit}
-.aufo-nasa h2{color:#f2b740;font-family:Georgia,serif;font-size:30px;margin:0 0 14px;text-align:center}
-.aufo-nasa-card{display:block;background:#0b1020;border:1px solid rgba(242,183,64,.35);border-radius:16px;overflow:hidden;text-decoration:none;transition:border-color .2s,transform .2s}
-.aufo-nasa-card:hover{border-color:#f2b740;transform:translateY(-2px)}
-.aufo-nasa-thumb{background:#060910}
-.aufo-nasa-thumb img{width:100%;display:block;max-height:520px;object-fit:cover}
-.aufo-nasa-body{padding:16px 18px 18px}
-.aufo-nasa-label{color:#40e0d0;text-transform:uppercase;letter-spacing:2px;font-size:12px;margin:0 0 6px}
-.aufo-nasa-body h3{color:#fff;font-size:21px;line-height:1.35;margin:0}
-.aufo-nasa-text{color:#c7d0e0;font-size:15px;line-height:1.55;margin:10px 0 0}
-.aufo-nasa-credit{color:#9aa7bd;font-size:13px;margin:10px 0 0}
+  .aufo-nasa { margin: 2.5rem auto 0; }
+  .aufo-nasa h2 {
+    margin: 0 0 .25rem;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+  .aufo-nasa-intro { margin: 0 0 1.25rem; color: var(--mist); }
+  .aufo-nasa-card {
+    display: block;
+    background: rgba(20, 24, 31, .7);
+    border: 1.5px solid rgba(230, 176, 74, .55);
+    border-radius: 6px;
+    overflow: hidden;
+    text-decoration: none;
+    text-align: left;
+    transition: border-color .15s;
+  }
+  .aufo-nasa-card:hover { border-color: var(--teal); }
+  .aufo-nasa-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .aufo-nasa-thumb { background: var(--night); aspect-ratio: 16 / 10; }
+  .aufo-nasa-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .aufo-nasa-body { padding: 1rem 1.1rem 1.1rem; }
+  .aufo-nasa-label {
+    margin: 0 0 .3rem;
+    color: var(--teal);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .aufo-nasa-body h3 { margin: 0; color: var(--text); font-size: 1.15rem; line-height: 1.35; }
+  .aufo-nasa-text { margin: .6rem 0 0; color: var(--mist); font-size: .95rem; line-height: 1.55; }
+  .aufo-nasa-credit { margin: .6rem 0 0; color: var(--mist); font-size: .8rem; }
 </style>
 
 <script>
 (function(){
-  // DEMO_KEY works to start with. For your own free key, sign up at
-  // https://api.nasa.gov and paste it here instead of DEMO_KEY.
-  var NASA_KEY = "skhqJybyLcs7uD4f14aLpRCaBvhqhl51oi4Sxt66";
   var titleEl = document.getElementById("aufo-nasa-title");
   var textEl = document.getElementById("aufo-nasa-text");
   var creditEl = document.getElementById("aufo-nasa-credit");
   var imgEl = document.getElementById("aufo-nasa-img");
   var cardEl = document.getElementById("aufo-nasa-card");
   var today = new Date().toISOString().slice(0,10);
-  var cacheKey = "aufo-apod-" + today;
+  var cacheKey = "aufo-apod-v2-" + today;
 
+  function clean(html){
+    var div = document.createElement("div");
+    div.innerHTML = html || "";
+    return (div.textContent || "").replace(/\s+/g, " ").trim()
+      .replace(/^Explanation:\s*/i, "");
+  }
   function show(data){
     titleEl.textContent = data.title;
-    var text = data.explanation || "";
+    var text = data.text || "";
     if(text.length > 240) text = text.slice(0, 240).replace(/\s+\S*$/, "") + "...";
     textEl.textContent = text;
-    creditEl.textContent = data.copyright
-      ? "Image: \u00A9 " + data.copyright.replace(/\n/g, " ")
-      : "Image: NASA";
-    if(data.media_type === "video" && data.thumbnail_url){
-      imgEl.src = data.thumbnail_url;
-      cardEl.href = data.url;
-    } else {
-      imgEl.src = data.url;
+    var credit = data.credit ? "Image: \u00A9 " + data.credit : "Image: NASA";
+    if(data.date){
+      var d = new Date(data.date + "T12:00:00");
+      if(!isNaN(d)) credit += " \u00B7 " + d.toLocaleDateString("en-GB",
+        {day:"numeric", month:"long", year:"numeric"});
     }
+    creditEl.textContent = credit;
+    imgEl.loading = "lazy";
+    imgEl.src = data.img;
     imgEl.alt = data.title;
+    if(data.link) cardEl.href = data.link;
+  }
+  function save(data){
+    show(data);
+    try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch(e) {}
   }
   function fail(){
     titleEl.textContent = "See today's image at NASA";
     textEl.textContent = "";
     creditEl.textContent = "";
+    cardEl.href = "https://science.nasa.gov/apod/";
   }
   try {
-    var cached = localStorage.getItem(cacheKey);
-    if(cached){ show(JSON.parse(cached)); return; }
+    var cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+    if(cached && cached.img && cached.title){ show(cached); return; }
   } catch(e) {}
-  fetch("https://api.nasa.gov/planetary/apod?api_key=" + NASA_KEY + "&thumbs=true")
+
+  // NASA moved APOD in 2026. New address, no key needed.
+  // It returns a list, newest first. "url" is the web page,
+  // "hdurl" is the actual picture.
+  fetch("https://science.nasa.gov/wp-json/wp/v2/apod-basic")
     .then(function(r){ if(!r.ok) throw new Error("nasa"); return r.json(); })
-    .then(function(data){
-      show(data);
-      try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch(e) {}
+    .then(function(list){
+      var entry = null;
+      for(var i = 0; i < list.length; i++){
+        if(list[i].media_type === "image" && list[i].hdurl){ entry = list[i]; break; }
+      }
+      if(!entry) throw new Error("no image");
+      save({
+        title: clean(entry.title),
+        text: clean(entry.explanation),
+        credit: clean(entry.copyright || entry.credit),
+        img: entry.hdurl,
+        link: entry.url,
+        date: entry.date
+      });
     })
-    .catch(fail);
+    .catch(function(){
+      // Fallback: NASA's APOD RSS feed, via rss2json.
+      var FEED = "https://science.nasa.gov/feed/apod-basic/";
+      fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(FEED))
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if(data.status !== "ok" || !data.items || !data.items.length) throw new Error("empty");
+          var item = null, img = null;
+          for(var i = 0; i < data.items.length; i++){
+            var html = data.items[i].content || data.items[i].description || "";
+            var m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+            if(m){ item = data.items[i]; img = m[1]; break; }
+            if(data.items[i].thumbnail){ item = data.items[i]; img = data.items[i].thumbnail; break; }
+          }
+          if(!item) throw new Error("no image");
+          save({
+            title: clean(item.title),
+            text: clean(item.content || item.description),
+            credit: "",
+            img: img,
+            link: item.link,
+            date: (item.pubDate || "").slice(0,10)
+          });
+        })
+        .catch(fail);
+    });
 })();
 </script>
-<!-- ============ END BLOCK 2 ============ -->
+<!-- ============ END NASA IMAGE OF THE DAY ============ -->
+
     <h2>Ancient news</h2>
     <p>The latest archaeology headlines, updated automatically from Archaeology Magazine.</p>
     <!-- Elfsight RSS Feed | AncientUFO -->
