@@ -273,17 +273,11 @@
       color: var(--teal);
     }
   </style>
-  <!-- ============================================================
-     ANCIENT UFO: LATEST VIDEO + NASA IMAGE OF THE DAY
-     Block 1 (Latest video): paste under your main links,
-     above the "Start here" section.
-     Block 2 (NASA): paste just above the "Ancient news" section.
-     ============================================================ -->
-
-
-<!-- ============ BLOCK 1: LATEST VIDEO (paste near the top) ============ -->
+  
+<!-- ============ LATEST VIDEO ============ -->
 <section class="aufo-latest">
   <h2>Latest video</h2>
+  <p class="aufo-latest-intro">The newest upload on the channel.</p>
   <a class="aufo-card" id="aufo-latest-card" href="https://www.youtube.com/@AncientUFO51" target="_blank" rel="noopener">
     <div class="aufo-thumb">
       <img id="aufo-latest-img" alt="Latest AncientUFO video thumbnail">
@@ -298,18 +292,76 @@
 </section>
 
 <style>
-.aufo-latest{max-width:760px;margin:32px auto;padding:0 16px;font-family:inherit}
-.aufo-latest h2{color:#f2b740;font-family:Georgia,serif;font-size:30px;margin:0 0 14px;text-align:center}
-.aufo-card{display:block;background:#0b1020;border:1px solid rgba(242,183,64,.35);border-radius:16px;overflow:hidden;text-decoration:none;transition:border-color .2s,transform .2s}
-.aufo-card:hover{border-color:#f2b740;transform:translateY(-2px)}
-.aufo-thumb{position:relative;aspect-ratio:16/9;background:#060910}
-.aufo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.aufo-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(6,9,16,.72);border:2px solid #f2b740}
-.aufo-play::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:13px 0 13px 22px;border-color:transparent transparent transparent #f2b740}
-.aufo-body{padding:16px 18px 18px}
-.aufo-label{color:#40e0d0;text-transform:uppercase;letter-spacing:2px;font-size:12px;margin:0 0 6px}
-.aufo-body h3{color:#fff;font-size:21px;line-height:1.35;margin:0}
-.aufo-date{color:#9aa7bd;font-size:14px;margin:8px 0 0}
+  .aufo-latest { margin: 2.5rem auto 0; }
+  .aufo-latest h2 {
+    margin: 0 0 .25rem;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+  .aufo-latest-intro { margin: 0 0 1.25rem; color: var(--mist); }
+  .aufo-card {
+    display: block;
+    background: rgba(20, 24, 31, .7);
+    border: 1.5px solid rgba(230, 176, 74, .55);
+    border-radius: 6px;
+    overflow: hidden;
+    text-decoration: none;
+    text-align: left;
+    transition: border-color .15s;
+  }
+  .aufo-card:hover { border-color: var(--teal); }
+  .aufo-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .aufo-thumb { position: relative; background: var(--night); aspect-ratio: 16 / 9; }
+  .aufo-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .aufo-play {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: rgba(6, 9, 16, .72);
+    border: 2px solid var(--gold);
+  }
+  .aufo-play::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 54%;
+    transform: translate(-50%, -50%);
+    border-style: solid;
+    border-width: 11px 0 11px 18px;
+    border-color: transparent transparent transparent var(--gold);
+  }
+  .aufo-body { padding: 1rem 1.1rem 1.1rem; }
+  .aufo-label {
+    margin: 0 0 .3rem;
+    color: var(--teal);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .aufo-body h3 { margin: 0; color: var(--text); font-size: 1.15rem; line-height: 1.35; }
+  .aufo-date { margin: .45rem 0 0; color: var(--mist); font-size: .85rem; }
+
+  /* Shorts have tall thumbnails: show the whole thing beside the title */
+  .aufo-card.aufo-is-short {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    align-items: stretch;
+  }
+  .aufo-card.aufo-is-short .aufo-thumb { aspect-ratio: 9 / 16; height: 100%; }
+  .aufo-card.aufo-is-short .aufo-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  @media (max-width: 480px) {
+    .aufo-card.aufo-is-short { grid-template-columns: 40% 1fr; }
+    .aufo-card.aufo-is-short .aufo-body { padding: .9rem; }
+    .aufo-card.aufo-is-short .aufo-body h3 { font-size: 1rem; }
+  }
 </style>
 
 <script>
@@ -327,8 +379,10 @@
   }
   function show(title, link, dateStr){
     var id = videoId(link);
+    var isShort = link.indexOf("/shorts/") !== -1;
     titleEl.textContent = title;
     cardEl.href = link;
+    cardEl.classList.toggle("aufo-is-short", isShort);
     if(dateStr){
       var iso = dateStr.indexOf("T") === -1 ? dateStr.replace(" ", "T") + "Z" : dateStr;
       var d = new Date(iso);
@@ -336,7 +390,6 @@
         {day:"numeric", month:"long", year:"numeric"});
     }
     if(id){
-      var isShort = link.indexOf("/shorts/") !== -1;
       imgEl.onerror = function(){
         imgEl.onerror = null;
         imgEl.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
@@ -374,7 +427,7 @@
     });
 })();
 </script>
-<!-- ============ END BLOCK 1 ============ -->
+<!-- ============ END LATEST VIDEO ============ -->
 
   <section class="best-shorts">
     <h2>Start here</h2>
