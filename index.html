@@ -274,7 +274,7 @@
     }
   </style>
   
-<!-- ============ LATEST VIDEO ============ -->
+  <!-- ============ LATEST VIDEO ============ -->
 <section class="aufo-latest">
   <h2>Latest video</h2>
   <p class="aufo-latest-intro">The newest upload on the channel.</p>
@@ -286,7 +286,9 @@
     <div class="aufo-body">
       <p class="aufo-label">Just uploaded</p>
       <h3 id="aufo-latest-title">Loading latest video...</h3>
+      <p class="aufo-desc" id="aufo-latest-desc"></p>
       <p class="aufo-date" id="aufo-latest-date"></p>
+      <span class="aufo-watch">Watch on YouTube</span>
     </div>
   </a>
 </section>
@@ -315,6 +317,7 @@
   .aufo-card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
   .aufo-thumb { position: relative; background: var(--night); aspect-ratio: 16 / 9; }
   .aufo-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .aufo-card.aufo-no-thumb .aufo-thumb { display: none; }
   .aufo-play {
     position: absolute;
     top: 50%; left: 50%;
@@ -333,33 +336,205 @@
     border-width: 11px 0 11px 18px;
     border-color: transparent transparent transparent var(--gold);
   }
-  .aufo-body { padding: 1rem 1.1rem 1.1rem; }
+  .aufo-body { padding: 1.1rem 1.15rem 1.15rem; }
   .aufo-label {
-    margin: 0 0 .3rem;
+    margin: 0 0 .4rem;
     color: var(--teal);
     font-size: .75rem;
     font-weight: 600;
     letter-spacing: .14em;
     text-transform: uppercase;
   }
-<!-- ============ LATEST VIDEO ============ -->
-<section class="aufo-latest">
-  <h2>Latest video</h2>
-  <p class="aufo-latest-intro">The newest upload on the channel.</p>
-  <a class="aufo-card" id="aufo-latest-card" href="https://www.youtube.com/@AncientUFO51" target="_blank" rel="noopener">
-    <div class="aufo-thumb">
-      <img id="aufo-latest-img" alt="Latest AncientUFO video thumbnail">
-      <span class="aufo-play"></span>
-    </div>
-    <div class="aufo-body">
-      <p class="aufo-label">Just uploaded</p>
-      <h3 id="aufo-latest-title">Loading latest video...</h3>
-      <p class="aufo-desc" id="aufo-latest-desc"></p>
-      <p class="aufo-date" id="aufo-latest-date"></p>
-      <span class="aufo-watch">Watch on YouTube</span>
-    </div>
-  </a>
-</section>
+  .aufo-body h3 { margin: 0; color: var(--text); font-size: 1.25rem; line-height: 1.35; }
+  .aufo-desc { margin: .65rem 0 0; color: var(--mist); font-size: .95rem; line-height: 1.55; }
+  .aufo-date { margin: .65rem 0 0; color: var(--mist); font-size: .85rem; }
+  .aufo-watch {
+    display: inline-block;
+    margin-top: .95rem;
+    padding: .45rem .95rem;
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    color: var(--gold);
+    font-size: .9rem;
+    font-weight: 600;
+    transition: background-color .15s, color .15s;
+  }
+  .aufo-card:hover .aufo-watch { background: var(--gold); color: #1a1305; }
+
+  /* Shorts have tall thumbnails: show the whole thing beside the text */
+  .aufo-card.aufo-is-short {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    align-items: stretch;
+  }
+  .aufo-card.aufo-is-short .aufo-thumb { aspect-ratio: 9 / 16; height: 100%; }
+  .aufo-card.aufo-is-short .aufo-body {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+  .aufo-card.aufo-is-short .aufo-watch {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+  .aufo-card.aufo-is-short .aufo-date { margin-bottom: .95rem; }
+  @media (max-width: 480px) {
+    .aufo-card.aufo-is-short { grid-template-columns: 36% 1fr; }
+    .aufo-card.aufo-is-short .aufo-body { padding: 1rem; }
+    .aufo-card.aufo-is-short .aufo-body h3 { font-size: 1.1rem; }
+    .aufo-desc {
+      font-size: .9rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+</style>
+
+<script>
+(function(){
+  var CHANNEL_ID = "UCpdOgeOU-bcJQ-GnuMdmyXg";
+  var FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + CHANNEL_ID;
+  var titleEl = document.getElementById("aufo-latest-title");
+  var descEl = document.getElementById("aufo-latest-desc");
+  var dateEl = document.getElementById("aufo-latest-date");
+  var imgEl = document.getElementById("aufo-latest-img");
+  var cardEl = document.getElementById("aufo-latest-card");
+  var shown = false;
+
+  function videoId(link){
+    var m = (link || "").match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/);
+    return m ? m[1] : null;
+  }
+  function cleanDesc(text){
+    var div = document.createElement("div");
+    div.innerHTML = text || "";
+    var out = (div.textContent || "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/#[\w]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if(out.length > 170) out = out.slice(0, 170).replace(/\s+\S*$/, "") + "...";
+    return out;
+  }
+  // YouTube's feed link is unreliable for spotting Shorts, so check
+  // the thumbnail itself: only Shorts have the tall oardefault file.
+  function loadThumb(id){
+    if(!id){ cardEl.classList.add("aufo-no-thumb"); return; }
+    var base = "https://i.ytimg.com/vi/" + id + "/";
+    function landscape(sizes){
+      if(!sizes.length){ cardEl.classList.add("aufo-no-thumb"); return; }
+      var probe = new Image();
+      probe.onload = function(){
+        // Missing sizes come back as a tiny 120x90 placeholder.
+        if(probe.naturalWidth <= 120){ landscape(sizes.slice(1)); return; }
+        cardEl.classList.remove("aufo-is-short", "aufo-no-thumb");
+        imgEl.src = probe.src;
+      };
+      probe.onerror = function(){ landscape(sizes.slice(1)); };
+      probe.src = base + sizes[0] + ".jpg";
+    }
+    var probe = new Image();
+    probe.onload = function(){
+      if(probe.naturalHeight > probe.naturalWidth && probe.naturalWidth > 200){
+        cardEl.classList.add("aufo-is-short");
+        cardEl.classList.remove("aufo-no-thumb");
+        cardEl.href = "https://www.youtube.com/shorts/" + id;
+        imgEl.src = probe.src;
+      } else {
+        landscape(["maxresdefault", "hqdefault", "mqdefault"]);
+      }
+    };
+    probe.onerror = function(){
+      landscape(["maxresdefault", "hqdefault", "mqdefault"]);
+    };
+    probe.src = base + "oardefault.jpg";
+  }
+  function show(data){
+    shown = true;
+    titleEl.textContent = data.title;
+    descEl.textContent = cleanDesc(data.desc);
+    cardEl.href = data.link;
+    if(data.date){
+      var iso = data.date.indexOf("T") === -1 ? data.date.replace(" ", "T") + "Z" : data.date;
+      var d = new Date(iso);
+      if(!isNaN(d)) dateEl.textContent = d.toLocaleDateString("en-GB",
+        {day:"numeric", month:"long", year:"numeric"});
+    }
+    loadThumb(videoId(data.link));
+  }
+  function save(data){
+    show(data);
+    try { localStorage.setItem("aufo-latest-v1", JSON.stringify(data)); } catch(e) {}
+  }
+  function fail(){
+    titleEl.textContent = "Watch the latest on YouTube";
+    descEl.textContent = "";
+    dateEl.textContent = "";
+    cardEl.classList.add("aufo-no-thumb");
+  }
+  // Show the last video we saw straight away, then refresh it.
+  try {
+    var cached = JSON.parse(localStorage.getItem("aufo-latest-v1") || "null");
+    if(cached && cached.title && cached.link) show(cached);
+  } catch(e) {}
+
+  function timedFetch(url){
+    var controller = new AbortController();
+    var timer = setTimeout(function(){ controller.abort(); }, 8000);
+    return fetch(url, {signal: controller.signal}).then(function(r){
+      clearTimeout(timer);
+      if(!r.ok) throw new Error("bad response");
+      return r;
+    }).catch(function(err){
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+  function parseFeed(xml){
+    var doc = new DOMParser().parseFromString(xml, "text/xml");
+    var entry = doc.getElementsByTagName("entry")[0];
+    if(!entry) throw new Error("empty feed");
+    var md = entry.getElementsByTagName("media:description")[0];
+    return {
+      title: entry.getElementsByTagName("title")[0].textContent,
+      link: entry.getElementsByTagName("link")[0].getAttribute("href"),
+      date: entry.getElementsByTagName("published")[0].textContent,
+      desc: md ? md.textContent : ""
+    };
+  }
+  var attempts = [
+    function(){
+      return timedFetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(FEED))
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if(data.status !== "ok" || !data.items || !data.items.length) throw new Error("empty");
+          var v = data.items[0];
+          return {title: v.title, link: v.link, date: v.pubDate, desc: v.description || v.content || ""};
+        });
+    },
+    function(){
+      return timedFetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(FEED))
+        .then(function(r){ return r.text(); }).then(parseFeed);
+    },
+    function(){
+      return timedFetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(FEED))
+        .then(function(r){ return r.text(); }).then(parseFeed);
+    },
+    function(){
+      return timedFetch("https://corsproxy.io/?url=" + encodeURIComponent(FEED))
+        .then(function(r){ return r.text(); }).then(parseFeed);
+    }
+  ];
+  function tryNext(i){
+    if(i >= attempts.length){ if(!shown) fail(); return; }
+    attempts[i]().then(save).catch(function(){ tryNext(i + 1); });
+  }
+  tryNext(0);
+})();
+</script>
+<!-- ============ END LATEST VIDEO ============ -->
 
 <style>
   .aufo-latest { margin: 2.5rem auto 0; }
