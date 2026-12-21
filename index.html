@@ -367,7 +367,9 @@
     grid-template-columns: 38% 1fr;
     align-items: stretch;
   }
-  .aufo-card.aufo-is-short .aufo-thumb { aspect-ratio: 9 / 16; height: 100%; }
+  .aufo-card.aufo-is-short .aufo-thumb { aspect-ratio: 9 / 16; height: 100%; overflow: hidden; }
+/* YouTube bakes a blurred strip into the bottom of Shorts thumbnails: crop it off */
+.aufo-card.aufo-is-short .aufo-thumb img { height: 112%; object-position: top center; }
   .aufo-card.aufo-is-short .aufo-body {
     display: flex;
     flex-direction: column;
