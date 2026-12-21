@@ -273,6 +273,108 @@
       color: var(--teal);
     }
   </style>
+  <!-- ============================================================
+     ANCIENT UFO: LATEST VIDEO + NASA IMAGE OF THE DAY
+     Block 1 (Latest video): paste under your main links,
+     above the "Start here" section.
+     Block 2 (NASA): paste just above the "Ancient news" section.
+     ============================================================ -->
+
+
+<!-- ============ BLOCK 1: LATEST VIDEO (paste near the top) ============ -->
+<section class="aufo-latest">
+  <h2>Latest video</h2>
+  <a class="aufo-card" id="aufo-latest-card" href="https://www.youtube.com/@AncientUFO51" target="_blank" rel="noopener">
+    <div class="aufo-thumb">
+      <img id="aufo-latest-img" alt="Latest AncientUFO video thumbnail">
+      <span class="aufo-play"></span>
+    </div>
+    <div class="aufo-body">
+      <p class="aufo-label">Just uploaded</p>
+      <h3 id="aufo-latest-title">Loading latest video...</h3>
+      <p class="aufo-date" id="aufo-latest-date"></p>
+    </div>
+  </a>
+</section>
+
+<style>
+.aufo-latest{max-width:760px;margin:32px auto;padding:0 16px;font-family:inherit}
+.aufo-latest h2{color:#f2b740;font-family:Georgia,serif;font-size:30px;margin:0 0 14px;text-align:center}
+.aufo-card{display:block;background:#0b1020;border:1px solid rgba(242,183,64,.35);border-radius:16px;overflow:hidden;text-decoration:none;transition:border-color .2s,transform .2s}
+.aufo-card:hover{border-color:#f2b740;transform:translateY(-2px)}
+.aufo-thumb{position:relative;aspect-ratio:16/9;background:#060910}
+.aufo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.aufo-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(6,9,16,.72);border:2px solid #f2b740}
+.aufo-play::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:13px 0 13px 22px;border-color:transparent transparent transparent #f2b740}
+.aufo-body{padding:16px 18px 18px}
+.aufo-label{color:#40e0d0;text-transform:uppercase;letter-spacing:2px;font-size:12px;margin:0 0 6px}
+.aufo-body h3{color:#fff;font-size:21px;line-height:1.35;margin:0}
+.aufo-date{color:#9aa7bd;font-size:14px;margin:8px 0 0}
+</style>
+
+<script>
+(function(){
+  var CHANNEL_ID = "UCpdOgeOU-bcJQ-GnuMdmyXg";
+  var FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + CHANNEL_ID;
+  var titleEl = document.getElementById("aufo-latest-title");
+  var dateEl = document.getElementById("aufo-latest-date");
+  var imgEl = document.getElementById("aufo-latest-img");
+  var cardEl = document.getElementById("aufo-latest-card");
+
+  function videoId(link){
+    var m = link.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/);
+    return m ? m[1] : null;
+  }
+  function show(title, link, dateStr){
+    var id = videoId(link);
+    titleEl.textContent = title;
+    cardEl.href = link;
+    if(dateStr){
+      var iso = dateStr.indexOf("T") === -1 ? dateStr.replace(" ", "T") + "Z" : dateStr;
+      var d = new Date(iso);
+      if(!isNaN(d)) dateEl.textContent = d.toLocaleDateString("en-GB",
+        {day:"numeric", month:"long", year:"numeric"});
+    }
+    if(id){
+      var isShort = link.indexOf("/shorts/") !== -1;
+      imgEl.onerror = function(){
+        imgEl.onerror = null;
+        imgEl.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+      };
+      imgEl.src = isShort
+        ? "https://i.ytimg.com/vi/" + id + "/oardefault.jpg"
+        : "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg";
+    }
+  }
+  function fail(){
+    titleEl.textContent = "Watch the latest on YouTube";
+    dateEl.textContent = "";
+  }
+  // First try: rss2json. Fallback: allorigins.
+  fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(FEED))
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(data.status !== "ok" || !data.items || !data.items.length) throw new Error("empty");
+      var v = data.items[0];
+      show(v.title, v.link, v.pubDate);
+    })
+    .catch(function(){
+      fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(FEED))
+        .then(function(r){ return r.text(); })
+        .then(function(xml){
+          var doc = new DOMParser().parseFromString(xml, "text/xml");
+          var entry = doc.getElementsByTagName("entry")[0];
+          if(!entry) throw new Error("empty");
+          var title = entry.getElementsByTagName("title")[0].textContent;
+          var link = entry.getElementsByTagName("link")[0].getAttribute("href");
+          var published = entry.getElementsByTagName("published")[0].textContent;
+          show(title, link, published);
+        })
+        .catch(fail);
+    });
+})();
+</script>
+<!-- ============ END BLOCK 1 ============ -->
 
   <section class="best-shorts">
     <h2>Start here</h2>
